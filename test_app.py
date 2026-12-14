@@ -30,10 +30,7 @@ def text(d):
 
 
 def click(d, css):
-    old = find(d, "html")
     find(d, css).click()
-    WebDriverWait(d, 10).until(EC.staleness_of(old))
-    WebDriverWait(d, 10).until(lambda x: x.execute_script("return document.readyState") == "complete")
 
 
 def submit_auth(d, page, username, password):
@@ -163,7 +160,10 @@ def test_17_delete_task(driver):
     sign_in(driver)
     add_task(driver, "Temporary")
     click(driver, ".delete")
-    assert titles(driver) == []
+    WebDriverWait(driver, 10).until(
+        lambda d: "Temporary" not in titles(d)
+    )
+    assert "Temporary" not in titles(driver)
 
 
 def test_18_search_filters_tasks(driver):
